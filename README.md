@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 3usy Gang — Storefront (demo)
 
-## Getting Started
-
-First, run the development server:
+Luxury streetwear e-commerce built with **Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 · Motion · Zustand**.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/                  routes: / · /shop · /shop/[category] · /collections · /collections/[slug]
+                        /product/[slug] · /lookbook · /about · /contact · /wishlist · /checkout
+                        api/newsletter · api/contact (demo endpoints)
+  components/
+    layout/             header, mobile menu, search, cart drawer, footer, newsletter, toast
+    home/               homepage sections (hero, drop, categories, collections, editorial…)
+    product/            card, gallery + zoom viewer, info/variants, quick add, size guide
+    shop/               catalog view (filters, sort, search), wishlist
+    checkout/           checkout flow, contact form
+    ui/                 Reveal animations, Button, Overlay (drawer/modal), Accordion
+  data/                 ← DEMO CONTENT: products.ts, content.ts (categories, collections, lookbook, copy)
+  lib/catalog.ts        ← data access layer: the only file the UI reads catalog data through
+  store/                cart (persisted), wishlist (persisted), UI state
+public/images/          campaigns · products · categories · lookbook · details (WebP)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Replacing demo data
 
-## Learn More
+1. Edit `src/data/products.ts` / `src/data/content.ts`, keeping the types in `src/lib/types.ts`.
+2. To connect a CMS / DB / commerce API (Shopify, Medusa, Sanity…), re-implement the functions in
+   `src/lib/catalog.ts` (make them `async` + `"use cache"`); components don't change.
+3. Update the slug sets in `src/proxy.ts` (returns real 404s for unknown slugs) to use the same source.
 
-To learn more about Next.js, take a look at the following resources:
+## Integration points (marked in code)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Payments** — `components/checkout/CheckoutView.tsx → placeOrder()` (Stripe Checkout / PaymentIntent). No real payments today.
+- **Newsletter** — `app/api/newsletter/route.ts` (Klaviyo, Mailchimp…).
+- **Contact** — `app/api/contact/route.ts` (Resend, helpdesk…).
+- **Inventory** — `Product.stock` per size; the cart already respects available stock.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Demo discount code: `GANG10`.
 
-## Deploy on Vercel
+## Images
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All photography is provisional and AI-generated for this demo (Figma AI): product shots, still lifes,
+and faceless mannequins in brutalist locations (campaign concept "No faces. Only form.").
+No third-party logos. Replace them with the real photoshoot using the same file names and ratios
+(products 3:4 · campaigns 16:9 · mobile hero 9:16).
